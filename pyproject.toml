@@ -36,7 +36,6 @@ Documentation = "https://docs.kemypay.com"
 Repository = "https://github.com/Kemypay/kemypay-django"
 Issues = "https://github.com/Kemypay/kemypay-django/issues"
 Changelog = "https://github.com/Kemypay/kemypay-django/blob/main/CHANGELOG.md"
-Support = "mailto:hi@kemypay.com"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kemypay_django"]
