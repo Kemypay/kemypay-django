@@ -1,0 +1,32 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Order {{ order.reference }}{% endblock %}
+
+{% block content %}
+    <main class="panel thanks">
+        {% if order.is_paid %}
+            <div class="check" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 20 20" fill="currentColor"><path d="M8.1 13.4 4.7 10l-1.2 1.2 4.6 4.6 9-9-1.2-1.2z"/></svg>
+            </div>
+        {% endif %}
+        <h1>{% if order.is_paid %}Thank you!{% else %}Your order{% endif %}</h1>
+        <p>Order <code>{{ order.reference }}</code></p>
+        <p id="state"{% if order.is_paid %} class="paid"{% endif %}>
+            {% if order.status == "paid" %}Payment received ({% if order.payment_method == "crypto" %}crypto{% else %}mobile money{% endif %}). Thank you!
+            {% elif order.status == "expired" %}This payment expired. <a href="{% url 'shop' %}">Start again</a>.
+            {% elif order.status == "cancelled" %}This payment was cancelled. <a href="{% url 'shop' %}">Start again</a>.
+            {% else %}Waiting for the payment confirmation…{% endif %}
+        </p>
+    </main>
+
+    {% if order.status == "pending" %}
+        <script>
+            // The status comes from our server: the webhook marks the order paid, the API is the safety net.
+            const timer = setInterval(async () => {
+                const res = await fetch('{% url "order-status" order.reference %}', { headers: { Accept: 'application/json' } });
+                const body = await res.json();
+                if (body.status !== 'pending') { clearInterval(timer); location.reload(); }
+            }, 3000);
+        </script>
+    {% endif %}
+{% endblock %}
